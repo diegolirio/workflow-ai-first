@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Fullstack vs Tradicional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: comparação para colegas e liderança
+   IDEA quadro de alocação de time (swimlanes) em escala real de dias, como num planejamento de sprint
+   PICTURE duas linhas do tempo empilhadas no mesmo eixo de novembro, a do fullstack acabando na metade
+   COLOUR branco, tinta quase preta, azul back, verde front, laranja QA (o código de cores que o time já usa)
+   TYPE Libre Caslon Text para títulos e números grandes + Inter
+   LAYOUT título com a conclusão e números à direita; linhas do tempo em largura total; prós/contras em duas colunas; caso real com três cards */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1214);--ink:light-dark(#14161a,#e9ecef);--mute:light-dark(#5d636b,#9aa2ab);
+--rule:light-dark(#e3e6ea,#262b30);--soft:light-dark(#f5f7f8,#171b1e);
+--back:light-dark(#2f6db5,#5b95da);--front:light-dark(#3a8a55,#5fb37c);--qa:light-dark(#d4692a,#ec8a4f);
+--good:light-dark(#0b5d63,#4fb3ad);--bad:light-dark(#a8371f,#e07a62)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.num{font-family:"Libre Caslon Text",Georgia,serif;letter-spacing:-.02em;line-height:1.08;font-weight:400}
+h1{font-size:clamp(32px,4.4vw,50px);margin:0 0 14px}
+h2{font-size:clamp(26px,3vw,34px);margin:0 0 10px}
+h3{font-size:17px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 12px}
+.lede{font-size:17px;color:var(--mute);max-width:62ch}
+.head{display:grid;gap:28px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:end;border-bottom:1px solid var(--rule);padding-bottom:28px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fig-n{border-top:2px solid var(--ink);padding-top:10px}
+.fig-n .num{font-size:clamp(34px,4vw,48px);white-space:nowrap}
+.fig-n small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:4px}
+.premise{margin-top:22px;padding:14px 18px;background:var(--soft);border-left:3px solid var(--good);max-width:820px}
+.premise strong{font-weight:600}
+.tl{margin-top:34px}
+.tl-title{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin-bottom:8px}
+.tl-title h3{font-size:19px}
+.tl-title span{color:var(--mute);font-size:14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chart{min-width:880px;display:grid;grid-template-columns:96px minmax(0,1fr)}
+.axis{grid-column:2;position:relative;height:26px;border-bottom:1px solid var(--rule)}
+.axis b{position:absolute;bottom:6px;font-size:13px;font-weight:500;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.axis b.el{transform:none;margin-left:6px;color:var(--ink);font-weight:700}
+.axis b.el.g{color:var(--mute);font-weight:500}
+.who{display:flex;align-items:center;font-size:14px;font-weight:600;padding-right:10px;border-bottom:1px solid var(--rule)}
+.track{position:relative;border-bottom:1px solid var(--rule);background-image:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px calc(100%/30));min-height:62px}
+.track.tall{min-height:104px}
+.blk{position:absolute;top:8px;bottom:8px;border-radius:4px;color:#fff;font-size:12px;line-height:1.2;font-weight:600;padding:4px 6px;overflow:hidden;display:flex;align-items:center}
+.blk.half-top{bottom:auto;height:calc(50% - 10px)}
+.blk.half-bot{top:auto;height:calc(50% - 10px)}
+.b-back{background:var(--back)}.b-front{background:var(--front)}.b-qa{background:var(--qa)}
+.blk.fix{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.18) 0 6px,transparent 6px 12px)}
+.end{position:absolute;top:0;bottom:0;border-left:2px solid var(--ink);pointer-events:none}
+.end.ghost{border-left:2px dashed var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend em{width:14px;height:14px;border-radius:3px;display:inline-block}
+.reading{margin-top:14px;font-size:15px;color:var(--mute);max-width:80ch}
+.pc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:18px}
+.col{border-top:3px solid var(--good);padding-top:14px}
+.col.con{border-top-color:var(--bad)}
+.col h3{font-size:19px;margin-bottom:12px}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.item:last-child{border-bottom:0}
+.mark{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;background:var(--good)}
+.con .mark{background:var(--bad)}
+.item p{color:var(--mute);font-size:15px;margin:2px 0 0}
+.case{background:var(--soft)}
+.case-head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:end;margin-bottom:24px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.chip{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:10px 14px}
+.chip .num{font-size:30px;display:block;white-space:nowrap}
+.chip small{color:var(--mute);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:20px 20px 18px}
+.card .num{font-size:clamp(44px,5vw,60px);display:block;white-space:nowrap}
+.card h3{margin-top:6px}
+.card p{color:var(--mute);font-size:15px;margin:0}
+.split{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:12px 0 8px}
+.split div{height:100%}
+.ratio{margin-top:10px;font-size:13px;color:var(--mute);border-top:1px solid var(--rule);padding-top:8px}
+.ratio b{color:var(--ink);font-weight:600;white-space:nowrap}
+.obs{margin-top:20px;font-size:14px;color:var(--mute)}
+@media(max-width:860px){.head,.case-head{grid-template-columns:minmax(0,1fr)}.chips{justify-content:flex-start}}
+@media(max-width:680px){.pc,.cards{grid-template-columns:minmax(0,1fr)}.figs{gap:10px}}
+</style>
+</head>
+<body>
+
+<section class="band">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>Com IA nos dois modelos, o fullstack entrega em 12 dias o que o tradicional leva 25</h1>
+        <p class="lede">Mesma entrega, mesmas ferramentas de IA. O que muda é quem segura o contrato entre back e front: um dev no mesmo contexto, ou três filas com handoff entre elas.</p>
+      </div>
+      <div class="figs">
+        <div class="fig-n"><span class="num">25 → 12</span><small>dias corridos</small></div>
+        <div class="fig-n"><span class="num">−52%</span><small>13 dias a menos no calendário</small></div>
+        <div class="fig-n"><span class="num">3 → 2</span><small>pessoas na entrega</small></div>
+      </div>
+    </div>
+
+    <div class="premise"><strong>Premissa: os dois modelos usam IA.</strong> Comparar desenvolvimento com IA contra sem IA seria uma métrica sem valor. A pergunta aqui é qual forma de organizar o time tira mais proveito dela.</div>
+
+    <div class="tl">
+      <div class="tl-title"><h3>Modelo tradicional com IA</h3><span>back, front e QA em filas separadas · 25 dias</span></div>
+      <div class="scroll"><div class="chart" id="tl-trad"></div></div>
+    </div>
+
+    <div class="tl">
+      <div class="tl-title"><h3>Modelo fullstack com IA</h3><span>um dev cobre back e front, QA acompanha · 12 dias</span></div>
+      <div class="scroll"><div class="chart" id="tl-full"></div></div>
+    </div>
+
+    <div class="legend">
+      <span><em style="background:var(--back)"></em>Backend</span>
+      <span><em style="background:var(--front)"></em>Frontend</span>
+      <span><em style="background:var(--qa)"></em>QA</span>
+      <span><em style="background:var(--mute);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 4px,transparent 4px 8px)"></em>Correção de bug</span>
+    </div>
+    <p class="reading">No tradicional o front só começa depois que o back passou pelo QA e corrigiu bugs, e ainda aparece um bug de integração no fim. No fullstack, endpoints e telas saem juntos e a correção de back e front acontece no mesmo ciclo.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>O que se ganha e o que custa</h2>
+    <div class="pc">
+      <div class="col">
+        <h3>Prós do fullstack</h3>
+        <div class="item"><span class="mark">+</span><div><h3>Produtividade</h3><p>Sem fila entre back e front: endpoints e telas avançam juntos e o calendário cai pela metade.</p></div></div>
+        <div class="item"><span class="mark">+</span><div><h3>Qualidade</h3><p>Quem escreve o contrato também o consome, então o bug de integração que aparece no fim do modelo tradicional some do fluxo.</p></div></div>
+      </div>
+      <div class="col con">
+        <h3>Contras do fullstack</h3>
+        <div class="item"><span class="mark">−</span><div><h3>Gasto de token concentrado</h3><p>Um desenvolvimento mais fluido consome mais créditos de IA no mesmo período, porque o dev não para esperando outra fila.</p></div></div>
+        <div class="item"><span class="mark">−</span><div><h3>Mais dias do mês sem token</h3><p>Com a cota consumida mais cedo, o dev provavelmente passa mais tempo do mês sem crédito disponível.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band case">
+  <div class="wrap">
+    <div class="case-head">
+      <div>
+        <h2>Caso real: Múltiplos Prêmios em 2 dias</h2>
+        <p class="lede">Portal, BFF e API desenvolvidos 100% no Kiro, no modelo fullstack.</p>
+      </div>
+      <div class="chips">
+        <div class="chip"><span class="num">2 dias</span><small>de desenvolvimento</small></div>
+        <div class="chip"><span class="num">~397</span><small>créditos Kiro</small></div>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <span class="num">~950</span>
+        <h3>linhas de código</h3>
+        <p>Somando portal, BFF e API.</p>
+        <div class="ratio"><b>~2,4 linhas</b> por crédito</div>
+      </div>
+      <div class="card">
+        <span class="num">11</span>
+        <h3>endpoints</h3>
+        <div class="split"><div style="width:36.4%;background:var(--back)"></div><div style="width:63.6%;background:color-mix(in srgb,var(--back) 45%,var(--bg))"></div></div>
+        <p>4 novos no backend + 7 no BFF.</p>
+        <div class="ratio"><b>~36 créditos</b> por endpoint</div>
+      </div>
+      <div class="card">
+        <span class="num">3</span>
+        <h3>telas modificadas</h3>
+        <p>Telas e componentes do frontend.</p>
+        <div class="ratio"><b>~200 créditos</b> por dia de desenvolvimento</div>
+      </div>
+    </div>
+
+    <p class="obs">Obs.: a funcionalidade não estava especificada no card do CDB Premiado. Razões por crédito são aproximadas, calculadas sobre os ~397 créditos.</p>
+  </div>
+</section>
+
+<script>
+{
+  const DAYS = 30; // 01/11 a 01/12
+  const pos = d => ((d - 1) / DAYS * 100).toFixed(2) + '%';
+  const wid = (a, b) => ((b - a) / DAYS * 100).toFixed(2) + '%';
+  const ticks = [[1,'01/11'],[10,'10/11'],[20,'20/11'],[31,'01/12']];
+
+  const trad = {
+    end: 26, label: '25 dias',
+    lanes: [
+      { who: 'back', blocks: [[1,3.7,'back','Endpoints'],[8,10.8,'back','Correção',1]] },
+      { who: 'front', blocks: [[12,14.8,'front','Telas'],[19,22,'front','Bug integração',1]] },
+      { who: 'QA', blocks: [[3.7,7.4,'qa','Testa endpoints'],[9,11.8,'qa','Testa correção'],[15,17.5,'qa','Testa telas'],[22,26,'qa','Testa correção']] }
+    ]
+  };
+  const full = {
+    end: 13, label: '12 dias', ghost: 26,
+    lanes: [
+      { who: 'fullstack', tall: 1, blocks: [[1,4,'back','Endpoints',0,'top'],[1,4,'front','Telas',0,'bot'],[6.5,9.5,'back','Correção',1,'top'],[6.5,9.5,'front','Correção',1,'bot']] },
+      { who: 'QA', blocks: [[4,7,'qa','Testa entrega'],[9.8,13,'qa','Testa correção']] }
+    ]
+  };
+
+  const render = (id, m) => {
+    const el = document.getElementById(id);
+    let h = '<div class="axis">' + ticks.map(([d,t]) => `<b style="left:${pos(d)}">${t}</b>`).join('') +
+      `<b class="el" style="left:${pos(m.end)}">${m.label}</b>` + (m.ghost ? `<b class="el g" style="left:${pos(m.ghost)}">tradicional: 25 dias</b>` : '') + '</div>';
+    m.lanes.forEach(lane => {
+      const marks = `<span class="end" style="left:${pos(m.end)}"></span>` + (m.ghost ? `<span class="end ghost" style="left:${pos(m.ghost)}"></span>` : '');
+      h += `<div class="who">${lane.who}</div><div class="track${lane.tall ? ' tall' : ''}">` +
+        lane.blocks.map(([a,b,c,t,fix,half]) => `<div class="blk b-${c}${fix ? ' fix' : ''}${half ? ' half-' + half : ''}" style="left:${pos(a)};width:${wid(a,b)}">${t}</div>`).join('') +
+        marks + '</div>';
+    });
+    el.innerHTML = h;
+  };
+  render('tl-trad', trad);
+  render('tl-full', full);
+}
+</script>
+</body>
+</html>
